@@ -21,9 +21,11 @@ I built this for my own small taxi business. Before it, everything ran on WhatsA
 - A child reported absent cannot be picked up.
 - A driver can only work on runs assigned to them.
 
+These rules are covered by unit tests in `RunControllerTest`.
+
 ## Tech stack
 
-Java 21, Spring Boot 4, Spring Security (JWT, HS256), Spring Data JPA / Hibernate, MySQL, Flyway migrations, Maven, Lombok.
+Java 21, Spring Boot 4, Spring Security (JWT, HS256), Spring Data JPA / Hibernate, MySQL, Flyway migrations, Maven, Lombok, JUnit 5 and Mockito.
 
 ## Running it locally
 
@@ -36,11 +38,21 @@ Java 21, Spring Boot 4, Spring Security (JWT, HS256), Spring Data JPA / Hibernat
 2. Set two environment variables:
    - `DB_PASSWORD`: the password you chose above
    - `JWT_SECRET`: a random Base64 string of at least 32 bytes
-3. Start the app (`./mvnw spring-boot:run` or run `TransportApiApplication` in your IDE). Flyway creates all tables on first start. The API runs on `http://localhost:8081`.
+3. Start the app (`./mvnw spring-boot:run`, or `.\mvnw.cmd spring-boot:run` on Windows, or run `TransportApiApplication` in your IDE). Flyway creates all tables on first start. The API runs on `http://localhost:8081`.
 4. Register a parent with `POST /api/auth/register`. Public sign-up only creates parent accounts, so promote your first admin directly in the database:
    ```sql
    UPDATE users SET role = 'ADMIN' WHERE email = 'you@example.com';
    ```
+
+## Running the tests
+
+The safeguard tests use mocked repositories, so they need no database or environment variables:
+
+```
+./mvnw -Dtest=RunControllerTest test
+```
+
+On Windows PowerShell: `.\mvnw.cmd "-Dtest=RunControllerTest" test`
 
 ## API overview
 
@@ -62,4 +74,4 @@ Java 21, Spring Boot 4, Spring Security (JWT, HS256), Spring Data JPA / Hibernat
 - Parent notifications on pick-up and drop-off
 - React web app: driver screen (mobile) and parent screen
 - Billing and holiday trip bookings
-- Automated tests for the safeguard rules
+- Integration tests against a real database
